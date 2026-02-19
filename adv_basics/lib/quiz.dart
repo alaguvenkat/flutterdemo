@@ -1,6 +1,7 @@
 import 'package:adv_basics/data/questions.dart';
 import 'package:adv_basics/questions_screen.dart';
 import 'package:adv_basics/start_screen.dart';
+import 'package:adv_basics/results_screen.dart';
 import 'package:flutter/material.dart';
 
 class Quiz extends StatefulWidget{
@@ -36,13 +37,20 @@ class _QuizState extends State<Quiz>{
    });
   }
 
+  void resetQuiz(){
+   setState(() {
+    selectedAnswers = [];
+     activeScreen = 'questions-screen';
+   });
+  }
+
   void chooseAnswer(String selectedAnswer){
     selectedAnswers.add(selectedAnswer);
 
     if(selectedAnswers.length == questions.length){
         setState(() {
-     selectedAnswers = [];
-     activeScreen = 'start-screen';
+     
+     activeScreen = 'results-screen';
      
    });
     }
@@ -50,7 +58,16 @@ class _QuizState extends State<Quiz>{
 
   @override
   Widget build(BuildContext context) {
-    
+
+   Widget screenWidget = StartScreen(switchScreen);
+
+   if(activeScreen == 'questions-screen'){
+    screenWidget = QuestionsScreen(onSelectAnswer: chooseAnswer);    
+  }
+
+  if(activeScreen == 'results-screen'){
+    screenWidget = ResultsScreen(chosenAnswers: selectedAnswers, resetQuiz: resetQuiz);
+  }
     return MaterialApp(    
       home: Scaffold(
        body: Container(        
@@ -61,7 +78,7 @@ class _QuizState extends State<Quiz>{
         begin: Alignment.topLeft,
         end: Alignment.bottomRight
         )),
-        child: activeScreen == 'start-screen' ? StartScreen(switchScreen) : QuestionsScreen(onSelectAnswer: chooseAnswer),
+        child: screenWidget,
         
         ),
       ),
